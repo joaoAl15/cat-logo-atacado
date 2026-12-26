@@ -114,9 +114,8 @@ function linkRepetir(o) {
 }
 $('#dA').addEventListener('click', e => { const b = e.target.closest('button'); if (b?.dataset.rp) linkRepetir(ped(b.dataset.rp)); else if (b?.dataset.cp) copiar(b.dataset.cp, 'Link copiado'); else if (b?.dataset.t) { $('#dA').close(); vaiAba(b.dataset.t); } });
 function planilha() {
-  const de = { hoje: dia0(0), sete: dia0(6), mes: mes0(), tudo: 0 }[per], c = v => { v = String(v ?? ''); if (/^[=+\-@\t]/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-  const l = [['Pedido', 'Data do pagamento', 'Cliente', 'Cidade', 'WhatsApp', 'Vendedora', 'Etapa', 'Referência', 'Peça', 'Cor', 'Tamanho', 'Quantidade', 'Preço por peça', 'Desconto do pedido', 'Total do pedido', 'Frete', 'Envio'], ...pagos(de).flatMap(o => o.itens.flatMap(i => i.g.map(([, n, t, q]) => [o.n, new Date(o.pagoEm).toLocaleDateString('pt-BR'), o.cli, o.cid, o.zap ? fone(o.zap) : '', o.vend, ET[o.st].nome, i.ref, i.nome, n, t, q, v2(i.preco), v2(o.desc) || '0,00', v2(o.total), v2(o.envio?.frete) || '0,00', o.env])))];
-  const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + l.map(x => x.map(c).join(';')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = `vendas-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.csv`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  const [de, nome] = { hoje: [dia0(0), 'hoje'], sete: [dia0(6), 'últimos 7 dias'], mes: [mes0(), 'este mês'], tudo: [0, 'tudo'] }[per];
+  const a = document.createElement('a'); a.href = URL.createObjectURL(planilhaVendas(pagos(de), db.loja, nome, o => ET[o.st].nome)); a.download = `vendas-${new Date().toLocaleDateString('pt-BR').replace(/\//g, '-')}.xlsx`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
 }
 
 /* ---------- Cliques do painel ---------- */
